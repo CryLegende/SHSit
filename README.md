@@ -24,6 +24,7 @@ Rien n'est posé dans le monde : le siège est un **faux véhicule invisible env
 | **Ventre** | `/bellyflop` (à plat ventre, immobile) | `shsit.use.bellyflop` |
 | **Ramper** | `/crawl` | `shsit.use.crawl` |
 | **Sur la tête d'un joueur** | clic droit les deux mains vides sur lui, `/sit playertoggle` pour refuser | `shsit.playersit` (tous) |
+| **Sur un meuble** | clic droit sur un siège fait d'entités par un autre plugin (BlockDisplayCreator), qui lance `/shsit seat` par la console | `shsit.sit` (tous) |
 
 Se relever : accroupi (maj) ou retaper la commande. Un tapis posé sur une dalle haute (banc) se vise aussi en cliquant la dalle qui le porte. Sur un escalier, le joueur est tourné vers le côté ouvert.
 
@@ -85,8 +86,26 @@ Les poses ne créent aucune monture : les flags `ride` et `interact` n'ont donc 
 | `/shsit reload` | Recharge `config.yml` et `messages.yml` ; si un fichier est illisible, l'ancienne configuration reste active. | `shsit.admin.reload` |
 | `/shsit list` | Liste les joueurs posés, avec leur pose et leur monde. | `shsit.admin.list` |
 | `/shsit stand <joueur>` | Relève un joueur posé. | `shsit.admin.stand` |
+| `/shsit seat <joueur> <x> <y> <z> [orientation] [hauteur] [avancée]` | Assoit le joueur en ce point, avec les règles d'un clic sur un escalier. Voir « Meubles d'autres plugins ». | `shsit.admin.seat` |
 
 Les permissions `shsit.use.*` sont `op` par défaut ; la commande vérifie elle-même la permission, y compris sous la forme `/shsit:sit`. Les sous-commandes de `/shsit` fonctionnent aussi depuis la console.
+
+## Meubles d'autres plugins
+
+Un siège qui n'est pas un bloc (chaise, fauteuil, trône faits d'entités d'affichage par BlockDisplayCreator) s'assoit avec `/shsit seat`, lancé par la console depuis la commande de clic du meuble :
+
+```yaml
+interactions:
+  interaction:
+    command:
+    - /shsit seat %player% %customblock_x% %customblock_y% %customblock_z% %customblock_yaw% 0.525 -0.194
+    command-source: CONSOLE
+```
+
+- `x y z` : un point du meuble, ici le centre de son sol que donne BlockDisplayCreator ; `orientation` : là où regarde le joueur assis, ici celle du meuble (`~` = aucune : le joueur regarde du côté d'où il vient) ; `hauteur` : le dessus de l'assise au-dessus de ce point ; `avancée` : vers l'avant du meuble (négative = vers le dossier). Les trois derniers sont facultatifs, en blocs.
+- Mêmes règles qu'un clic sur un escalier : `shsit.sit`, mondes, flag `sit`, île, accroupi = pas de pose, une personne par siège (« Cette place est déjà occupée »), rien entre les yeux et le siège ni entre le corps et le siège, place pour la tête. Un objet en main ne gêne pas (rien n'est posé en cliquant un meuble).
+- Le siège tient tant que l'entité qui le porte existe (zone de clic, collision ou porte-armure sous l'assise) : meuble cassé, le joueur se relève, sur son point de départ comme ailleurs.
+- Une orientation illisible (placeholder non remplacé par une version trop ancienne du plugin du meuble) est signalée une fois dans la console et le joueur regarde du côté d'où il vient.
 
 ## Permissions
 
@@ -98,7 +117,7 @@ Les permissions `shsit.use.*` sont `op` par défaut ; la commande vérifie elle-
 | `shsit.use.sit` `.lay` `.spin` `.bellyflop` `.crawl` | Utiliser la commande. | `op` |
 | `shsit.bypass` | Se poser malgré les protections d'île et de région. | `op` |
 | `shsit.admin` | Toutes les sous-commandes de `/shsit` (parent de `shsit.admin.<sous-commande>`). | `op` |
-| `shsit.admin.reload` `.list` `.stand` | Une sous-commande de `/shsit`. | `op` |
+| `shsit.admin.reload` `.list` `.stand` `.seat` | Une sous-commande de `/shsit`. | `op` |
 
 ## Configuration
 

@@ -25,7 +25,7 @@ commands:
     usage: /<command>
   shsit:
     description: Administration de SHSit.
-    usage: /<command> <reload|list|stand>
+    usage: /<command> <reload|list|stand|seat>
 
 permissions:
   shsit.use:
@@ -68,6 +68,7 @@ permissions:
       shsit.admin.reload: true
       shsit.admin.list: true
       shsit.admin.stand: true
+      shsit.admin.seat: true
   shsit.admin.reload:
     description: /shsit reload, recharge config.yml et messages.yml.
     default: op
@@ -76,4 +77,7 @@ permissions:
     default: op
   shsit.admin.stand:
     description: /shsit stand, relève un joueur posé.
+    default: op
+  shsit.admin.seat:
+    description: /shsit seat, assoit un joueur en un point (commande de clic d'un meuble d'un autre plugin, lancée par la console).
     default: op

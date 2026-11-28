@@ -16,8 +16,11 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.Waterlogged;
 import org.bukkit.block.data.type.Bed;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Interaction;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Shulker;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
@@ -70,6 +73,8 @@ final class Sessions {
         Vector center = new Vector();
         BlockKey support;
         BlockData supportData;
+        /** Assis par /shsit seat sur un meuble fait d'entités : l'entité qui porte le siège (sa boîte de clic, sa collision). */
+        UUID holder;
         /** Assis, spin, couché : le point de la surface où le joueur est posé. */
         Location seat;
         int vehicleId;
@@ -332,6 +337,56 @@ final class Sessions {
         }
         syncViewers(session);
         return Result.OK;
+    }
+
+    /**
+     * Assis par /shsit seat : sur un siège qui n'est pas un bloc de la liste, un meuble fait d'entités (boîte de clic,
+     * collision) qu'un autre plugin pose, et qui donne lui-même le point et l'orientation. Mêmes règles qu'un clic sur un
+     * escalier ; la commande ne vient que d'un clic sur le meuble, d'où un contrôle des yeux au siège lui-même. Le siège
+     * tient tant que l'entité qui le porte existe : meuble cassé, le joueur se relève.
+     *
+     * @param seat surface où se posent les fesses
+     * @param yaw  orientation du siège, ou null : le joueur regarde alors du côté d'où il vient
+     */
+    Result startCommandSeat(Player player, Location seat, Float yaw) {
+        Settings settings = plugin.settings();
+        Location eye = player.getEyeLocation();
+        Block support = seat.getBlock();
+        if (!seat.getWorld().equals(eye.getWorld())) {
+            return logged(player, Kind.SIT, Result.WORLD);
+        }
+        // Le point du siège est dans le meuble, à moins d'un bloc de la boîte qu'on a cliquée
+        double reach = settings.maxDistance + 1.0;
+        if (eye.distanceSquared(seat) > reach * reach) {
+            return logged(player, Kind.SIT, blocked(player, "siège trop loin des yeux"));
+        }
+        if (!Space.visible(seat.getWorld(), eye.toVector(), seat.toVector(), support)) {
+            return logged(player, Kind.SIT, blocked(player, "bloc entre les yeux et le siège"));
+        }
+        if (yaw == null) {
+            Location feet = player.getLocation();
+            double dx = feet.getX() - seat.getX();
+            double dz = feet.getZ() - seat.getZ();
+            yaw = dx * dx + dz * dz < 0.01 ? feet.getYaw() : (float) Math.toDegrees(Math.atan2(-dx, dz));
+        }
+        Result result = startSeat(player, Kind.SIT, support, seat, null, null, yaw);
+        Session session = of(player);
+        if (result == Result.OK && session != null) {
+            session.holder = holder(seat);
+        }
+        return result;
+    }
+
+    /** L'entité d'un meuble sous la surface d'un siège (boîte de clic, collision, support), ou null. */
+    private static UUID holder(Location seat) {
+        Vector under = seat.toVector().subtract(new Vector(0.0, 0.05, 0.0));
+        for (Entity entity : seat.getWorld().getNearbyEntities(seat, 1.5, 1.5, 1.5)) {
+            if ((entity instanceof Interaction || entity instanceof Shulker || entity instanceof ArmorStand)
+                    && entity.getBoundingBox().expand(0.01).contains(under)) {
+                return entity.getUniqueId();
+            }
+        }
+        return null;
     }
 
     /**
@@ -739,6 +794,13 @@ final class Sessions {
                     if (block == null || !normalized(block.getBlockData()).equals(session.supportData)) {
                         end(session, true);
                         continue;
+                    }
+                    if (session.holder != null) {
+                        Entity holder = Bukkit.getEntity(session.holder);
+                        if (holder == null || !holder.isValid()) {
+                            end(session, true);
+                            continue;
+                        }
                     }
                     syncViewers(session);
                     if (session.age % 20 == 0) {

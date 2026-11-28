@@ -15,15 +15,19 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
-/** /sit /lay /spin /bellyflop /crawl (chacun s'arrête en le retapant) et /shsit (reload, list, stand). */
+/** /sit /lay /spin /bellyflop /crawl (chacun s'arrête en le retapant) et /shsit (reload, list, stand, seat). */
 final class SitCommand implements CommandExecutor, TabCompleter {
 
-    private static final List<String> ADMIN = List.of("reload", "list", "stand");
+    private static final List<String> ADMIN = List.of("reload", "list", "stand", "seat");
 
     private final SHSit plugin;
     private final Sessions sessions;
     private final SitListener listener;
+    /** Orientations illisibles déjà signalées dans la console (une ligne par texte, pas une par clic). */
+    private final Set<String> unreadable = ConcurrentHashMap.newKeySet();
 
     SitCommand(SHSit plugin, Sessions sessions, SitListener listener) {
         this.plugin = plugin;
@@ -93,9 +97,85 @@ final class SitCommand implements CommandExecutor, TabCompleter {
         switch (sub) {
             case "reload" -> reload(sender);
             case "list" -> list(sender);
+            case "seat" -> seat(sender, args);
             default -> stand(sender, args);
         }
         return true;
+    }
+
+    /**
+     * /shsit seat &lt;joueur&gt; &lt;x&gt; &lt;y&gt; &lt;z&gt; [orientation] [hauteur] [avancée] : assoit le joueur en ce point, comme un clic
+     * sur un siège. Fait pour les meubles d'autres plugins (la commande de clic d'un bloc BlockDisplayCreator) : x y z est
+     * un point du meuble, l'orientation celle du meuble (« ~ » = aucune, le joueur regarde alors du côté d'où il vient),
+     * la hauteur et l'avancée placent le siège au-dessus de ce point et vers l'avant du meuble.
+     */
+    private void seat(CommandSender sender, String[] args) {
+        if (args.length < 5 || args.length > 8) {
+            send(sender, "usage-seat");
+            return;
+        }
+        Player target = Bukkit.getPlayerExact(args[1]);
+        if (target == null) {
+            send(sender, "player-not-found", "player", args[1]);
+            return;
+        }
+        double x;
+        double y;
+        double z;
+        double up;
+        double forward;
+        try {
+            x = number(args[2]);
+            y = number(args[3]);
+            z = number(args[4]);
+            up = args.length > 6 ? number(args[6]) : 0.0;
+            forward = args.length > 7 ? number(args[7]) : 0.0;
+        } catch (NumberFormatException e) {
+            send(sender, "usage-seat");
+            return;
+        }
+        Float yaw = args.length > 5 ? yaw(args[5]) : null;
+        // Mêmes règles qu'un clic sur un escalier : accroupi, on ne s'assoit pas ; déjà posé, le clic ne change rien
+        if (target.isSneaking() || !target.hasPermission("shsit.sit") || sessions.has(target)) {
+            if (plugin.settings().debug) {
+                plugin.getLogger().info(target.getName() + " -> seat ignoré (accroupi " + target.isSneaking()
+                        + ", permission shsit.sit " + target.hasPermission("shsit.sit") + ", déjà posé " + sessions.has(target) + ")");
+            }
+            return;
+        }
+        Location seat = new Location(target.getWorld(), x, y + up, z);
+        if (forward != 0.0 && yaw != null) {
+            double radians = Math.toRadians(yaw);
+            seat.add(-Math.sin(radians) * forward, 0.0, Math.cos(radians) * forward);
+        }
+        listener.warn(target, sessions.startCommandSeat(target, seat, yaw));
+    }
+
+    private static double number(String text) {
+        double value = Double.parseDouble(text);
+        if (!Double.isFinite(value)) {
+            throw new NumberFormatException(text);
+        }
+        return value;
+    }
+
+    /** Orientation en degrés ; « ~ » ou un texte illisible (placeholder non remplacé) = aucune. */
+    private Float yaw(String text) {
+        if (text.equals("~")) {
+            return null;
+        }
+        try {
+            float value = Float.parseFloat(text);
+            if (Float.isFinite(value)) {
+                return value;
+            }
+        } catch (NumberFormatException ignored) {
+            // signalé ci-dessous
+        }
+        if (unreadable.add(text)) {
+            plugin.getLogger().warning("/shsit seat : orientation « " + text + " » illisible, le joueur regarde du côté d'où il vient.");
+        }
+        return null;
     }
 
     private void reload(CommandSender sender) {
@@ -168,6 +248,12 @@ final class SitCommand implements CommandExecutor, TabCompleter {
                 List<String> names = new ArrayList<>();
                 for (Sessions.Pose pose : sessions.poses()) {
                     names.add(pose.player());
+                }
+                StringUtil.copyPartialMatches(args[1], names, completions);
+            } else if (args.length == 2 && args[0].equalsIgnoreCase("seat") && sender.hasPermission("shsit.admin.seat")) {
+                List<String> names = new ArrayList<>();
+                for (Player online : Bukkit.getOnlinePlayers()) {
+                    names.add(online.getName());
                 }
                 StringUtil.copyPartialMatches(args[1], names, completions);
             }
