@@ -13,6 +13,7 @@ import org.bukkit.util.StringUtil;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -104,13 +105,15 @@ final class SitCommand implements CommandExecutor, TabCompleter {
     }
 
     /**
-     * /shsit seat &lt;joueur&gt; &lt;x&gt; &lt;y&gt; &lt;z&gt; [orientation] [hauteur] [avancée] : assoit le joueur en ce point, comme un clic
-     * sur un siège. Fait pour les meubles d'autres plugins (la commande de clic d'un bloc BlockDisplayCreator) : x y z est
-     * un point du meuble, l'orientation celle du meuble (« ~ » = aucune, le joueur regarde alors du côté d'où il vient),
-     * la hauteur et l'avancée placent le siège au-dessus de ce point et vers l'avant du meuble.
+     * /shsit seat &lt;joueur&gt; &lt;x&gt; &lt;y&gt; &lt;z&gt; [orientation] [hauteur] [avancée] [places] : assoit le joueur en ce
+     * point, comme un clic sur un siège. Fait pour les meubles d'autres plugins (la commande de clic d'un bloc
+     * BlockDisplayCreator) : x y z est un point du meuble, l'orientation celle du meuble (« ~ » = aucune, le joueur regarde
+     * alors du côté d'où il vient), la hauteur et l'avancée placent le siège au-dessus de ce point et vers l'avant du
+     * meuble. Places (meuble à plusieurs places, un canapé) : leurs décalages sur le côté, en blocs, séparés par des
+     * virgules (« -0.38,0.38 », positif = à droite d'un joueur assis) ; le joueur prend la place libre la plus proche.
      */
     private void seat(CommandSender sender, String[] args) {
-        if (args.length < 5 || args.length > 8) {
+        if (args.length < 5 || args.length > 9) {
             send(sender, "usage-seat");
             return;
         }
@@ -124,12 +127,20 @@ final class SitCommand implements CommandExecutor, TabCompleter {
         double z;
         double up;
         double forward;
+        double[] sides = {0.0};
         try {
             x = number(args[2]);
             y = number(args[3]);
             z = number(args[4]);
             up = args.length > 6 ? number(args[6]) : 0.0;
             forward = args.length > 7 ? number(args[7]) : 0.0;
+            if (args.length > 8) {
+                String[] parts = args[8].split(",");
+                sides = new double[parts.length];
+                for (int i = 0; i < parts.length; i++) {
+                    sides[i] = number(parts[i].trim());
+                }
+            }
         } catch (NumberFormatException e) {
             send(sender, "usage-seat");
             return;
@@ -148,7 +159,31 @@ final class SitCommand implements CommandExecutor, TabCompleter {
             double radians = Math.toRadians(yaw);
             seat.add(-Math.sin(radians) * forward, 0.0, Math.cos(radians) * forward);
         }
-        listener.warn(target, sessions.startCommandSeat(target, seat, yaw));
+        // Plusieurs places (sans orientation, on ne sait pas où est le côté : une seule place, au point donné) : la plus
+        // proche du joueur d'abord, puis les autres si elle est prise
+        List<Location> places = new ArrayList<>();
+        if (yaw == null || sides.length == 1 && sides[0] == 0.0) {
+            places.add(seat);
+        } else {
+            double radians = Math.toRadians(yaw);
+            for (double side : sides) {
+                places.add(seat.clone().add(-Math.cos(radians) * side, 0.0, -Math.sin(radians) * side));
+            }
+            Location feet = target.getLocation();
+            places.sort(Comparator.comparingDouble(place -> place.distanceSquared(feet)));
+        }
+        Sessions.Result result = null;
+        for (Location place : places) {
+            if (places.size() > 1 && sessions.seatTaken(place)) {
+                result = Sessions.Result.OCCUPIED;
+                continue;
+            }
+            result = sessions.startCommandSeat(target, place, yaw);
+            if (result != Sessions.Result.OCCUPIED) {
+                break;
+            }
+        }
+        listener.warn(target, result);
     }
 
     private static double number(String text) {

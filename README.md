@@ -86,7 +86,7 @@ Les poses ne créent aucune monture : les flags `ride` et `interact` n'ont donc 
 | `/shsit reload` | Recharge `config.yml` et `messages.yml` ; si un fichier est illisible, l'ancienne configuration reste active. | `shsit.admin.reload` |
 | `/shsit list` | Liste les joueurs posés, avec leur pose et leur monde. | `shsit.admin.list` |
 | `/shsit stand <joueur>` | Relève un joueur posé. | `shsit.admin.stand` |
-| `/shsit seat <joueur> <x> <y> <z> [orientation] [hauteur] [avancée]` | Assoit le joueur en ce point, avec les règles d'un clic sur un escalier. Voir « Meubles d'autres plugins ». | `shsit.admin.seat` |
+| `/shsit seat <joueur> <x> <y> <z> [orientation] [hauteur] [avancée] [places]` | Assoit le joueur en ce point, avec les règles d'un clic sur un escalier. Voir « Meubles d'autres plugins ». | `shsit.admin.seat` |
 
 Les permissions `shsit.use.*` sont `op` par défaut ; la commande vérifie elle-même la permission, y compris sous la forme `/shsit:sit`. Les sous-commandes de `/shsit` fonctionnent aussi depuis la console.
 
@@ -103,7 +103,8 @@ interactions:
 ```
 
 - `x y z` : un point du meuble, ici le centre de son sol que donne BlockDisplayCreator ; `orientation` : là où regarde le joueur assis, ici celle du meuble (`~` = aucune : le joueur regarde du côté d'où il vient) ; `hauteur` : le dessus de l'assise au-dessus de ce point ; `avancée` : vers l'avant du meuble (négative = vers le dossier). Les trois derniers sont facultatifs, en blocs.
-- Mêmes règles qu'un clic sur un escalier : `shsit.sit`, mondes, flag `sit`, île, accroupi = pas de pose, une personne par siège (« Cette place est déjà occupée »), rien entre les yeux et le siège ni entre le corps et le siège, place pour la tête. Un objet en main ne gêne pas (rien n'est posé en cliquant un meuble).
+- `places` (facultatif, après l'avancée) : un meuble à plusieurs places, un canapé. Leurs décalages sur le côté en blocs, séparés par des virgules, positif = à droite d'un joueur assis : `... %customblock_yaw% 0.6 -0.138 -0.383,0.383`. Le joueur prend la place libre la plus proche de lui ; si toutes sont prises, « Cette place est déjà occupée ». Sur un meuble, une place se compte par point (à 0,4 bloc près) et non par bloc : deux places peuvent tenir dans le même bloc.
+- Mêmes règles qu'un clic sur un escalier : `shsit.sit`, mondes, flag `sit`, île, accroupi = pas de pose, une personne par place (« Cette place est déjà occupée »), rien entre les yeux et le siège ni entre le corps et le siège, place pour la tête. Un objet en main ne gêne pas (rien n'est posé en cliquant un meuble).
 - Le siège tient tant que l'entité qui le porte existe (zone de clic, collision ou porte-armure sous l'assise) : meuble cassé, le joueur se relève, sur son point de départ comme ailleurs.
 - Une orientation illisible (placeholder non remplacé par une version trop ancienne du plugin du meuble) est signalée une fois dans la console et le joueur regarde du côté d'où il vient.
 

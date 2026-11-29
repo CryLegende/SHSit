@@ -75,6 +75,11 @@ final class Sessions {
         BlockData supportData;
         /** Assis par /shsit seat sur un meuble fait d'entités : l'entité qui porte le siège (sa boîte de clic, sa collision). */
         UUID holder;
+        /**
+         * Assis sur un meuble (/shsit seat) : la place se compte par point et non par bloc (un canapé a deux places dans
+         * le même bloc). Pas d'entrée dans byBlock.
+         */
+        boolean furniture;
         /** Assis, spin, couché : le point de la surface où le joueur est posé. */
         Location seat;
         int vehicleId;
@@ -269,11 +274,22 @@ final class Sessions {
      * @param yaw        orientation à donner au joueur, ou null pour ne pas le tourner
      */
     Result startSeat(Player player, Kind kind, Block support, Location seat, Vector clickPoint, Block clicked, Float yaw) {
-        return logged(player, kind, attemptSeat(player, kind, support, seat, clickPoint, clicked, yaw));
+        return logged(player, kind, attemptSeat(player, kind, support, seat, clickPoint, clicked, yaw, false));
+    }
+
+    /** Meuble : une place est prise si un joueur posé a son siège à moins de 0,4 bloc de ce point. */
+    boolean seatTaken(Location seat) {
+        for (Session other : byPlayer.values()) {
+            Location at = other.seat;
+            if (at != null && at.getWorld() != null && at.getWorld().equals(seat.getWorld()) && at.distanceSquared(seat) < 0.16) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private Result attemptSeat(Player player, Kind kind, Block support, Location seat, Vector clickPoint, Block clicked,
-                               Float yaw) {
+                               Float yaw, boolean furniture) {
         Result refused = precheck(player, kind, seat);
         if (refused != null) {
             return refused;
@@ -281,7 +297,7 @@ final class Sessions {
         Settings settings = plugin.settings();
         World world = seat.getWorld();
         BlockKey key = BlockKey.of(support);
-        if (byBlock.containsKey(key)) {
+        if (furniture ? seatTaken(seat) : byBlock.containsKey(key)) {
             return Result.OCCUPIED;
         }
 
@@ -324,6 +340,7 @@ final class Sessions {
         session.center = seat.toVector().add(new Vector(0.0, 0.5, 0.0));
         session.support = key;
         session.supportData = normalized(support.getBlockData());
+        session.furniture = furniture;
         if (!spin) {
             session.vehicleId = Packets.newEntityId();
             session.vehicleUuid = UUID.randomUUID();
@@ -369,7 +386,7 @@ final class Sessions {
             double dz = feet.getZ() - seat.getZ();
             yaw = dx * dx + dz * dz < 0.01 ? feet.getYaw() : (float) Math.toDegrees(Math.atan2(-dx, dz));
         }
-        Result result = startSeat(player, Kind.SIT, support, seat, null, null, yaw);
+        Result result = logged(player, Kind.SIT, attemptSeat(player, Kind.SIT, support, seat, null, null, yaw, true));
         Session session = of(player);
         if (result == Result.OK && session != null) {
             session.holder = holder(seat);
@@ -950,7 +967,7 @@ final class Sessions {
 
     private void register(Session session) {
         byPlayer.put(session.player.getUniqueId(), session);
-        if (session.support != null) {
+        if (session.support != null && !session.furniture) {
             byBlock.put(session.support, session.player.getUniqueId());
         }
         lastStart.put(session.player.getUniqueId(), System.currentTimeMillis());
@@ -960,7 +977,7 @@ final class Sessions {
     private void unregister(Session session) {
         session.player.getPersistentDataContainer().remove(standKey);
         byPlayer.remove(session.player.getUniqueId());
-        if (session.support != null) {
+        if (session.support != null && !session.furniture) {
             byBlock.remove(session.support);
         }
     }
