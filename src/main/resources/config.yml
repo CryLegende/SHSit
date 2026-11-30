@@ -1,4 +1,4 @@
-# SHSit - s'asseoir, s'allonger, ramper, tournoyer, s'asseoir sur un joueur (remplace GSit)
+# SHSit - s'asseoir, s'allonger, ramper, tournoyer, s'asseoir sur un joueur
 #
 # Rien n'est posé dans le monde : le siège est un faux véhicule invisible envoyé par paquets aux joueurs
 # qui voient la scène (packetevents), les fesses au niveau du bloc. Se relever : accroupi (maj), ou en

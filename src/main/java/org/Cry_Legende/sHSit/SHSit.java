@@ -9,7 +9,7 @@ import java.io.File;
 import java.io.IOException;
 
 /**
- * SHSit : s'asseoir, s'allonger, ramper, tournoyer et s'asseoir sur la tête des autres (remplace GSit).
+ * SHSit : s'asseoir, s'allonger, ramper, tournoyer et s'asseoir sur la tête des autres.
  * Les sièges sont des paquets (packetevents), pas des entités. Les protections d'île (SuperiorSkyblock2)
  * et de région (WorldGuard) sont facultatives : sans elles, seules les règles du plugin s'appliquent.
  */

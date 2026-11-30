@@ -4,7 +4,7 @@
 
 # SHSit
 
-*S'asseoir, s'allonger, ramper, tournoyer et s'asseoir sur la tête des autres, sans entité ni abus (remplace GSit).*
+*S'asseoir, s'allonger, ramper, tournoyer et s'asseoir sur la tête des autres, sans entité ni abus.*
 
 <img src="https://img.shields.io/badge/Paper-26.3-f2a900?style=for-the-badge" alt="Paper 26.3"> <img src="https://img.shields.io/badge/Java-25-e76f00?style=for-the-badge" alt="Java 25"> <img src="https://img.shields.io/badge/SkyHand-Opale-3aa655?style=for-the-badge" alt="SkyHand Opale">
 
@@ -28,9 +28,14 @@ Rien n'est posé dans le monde : le siège est un **faux véhicule invisible env
 
 Se relever : accroupi (maj) ou retaper la commande. Un tapis posé sur une dalle haute (banc) se vise aussi en cliquant la dalle qui le porte. Sur un escalier, le joueur est tourné vers le côté ouvert.
 
-Utilisé sur : **Opale**. Nécessite **packetevents** et Minecraft 26.3.
+Utilisé sur : **Opale**.
 
 Avec **PlaceholderAPI** (facultatif) : `%shsit_pose%` donne la pose du joueur (`sit`, `lay`, `spin`, `bellyflop`, `crawl`, `playersit`, vide s'il n'est pas posé) et `%shsit_assis%` vaut `true` quand il est assis (sur un bloc, sur place ou sur la tête d'un joueur). Un autre plugin peut ainsi tenir compte d'un joueur assis (énigme de présence SHEnigmes, condition de dialogue...).
+
+## Dépendances
+
+- Obligatoires : `packetevents`
+- Optionnelles : `WorldGuard`, `SuperiorSkyblock2`, `PlaceholderAPI`
 
 ## Comment c'est fait
 
@@ -58,7 +63,7 @@ Avec **PlaceholderAPI** (facultatif) : `%shsit_pose%` donne la pose du joueur (`
 
 ## WorldGuard
 
-Un flag d'état (`allow` / `deny`) par fonction, les mêmes noms que GSit, donc les régions existantes gardent leur réglage :
+Un flag d'état (`allow` / `deny`) par fonction :
 
 | Flag | Fonction |
 |---|---|
@@ -73,20 +78,24 @@ Un flag d'état (`allow` / `deny`) par fonction, les mêmes noms que GSit, donc 
 /rg flag -w spawn __global__ sit allow
 ```
 
-Seul un flag réellement posé sur une région (ou sur la région `__global__` du monde) décide, avec la priorité WorldGuard habituelle (à égalité, `deny` l'emporte). Le flag de `__global__` ne compte que là où aucune région ne pose le sien : sur Opale, `sit` et `pose` sont en `allow` sur `__global__` du monde `spawn` (bancs et poses partout au spawn), et les régions `spawn-nosit` et `minikoth` les gardent en `deny`. Sans flag, il faut pouvoir construire dans la région ; le contournement WorldGuard compte, mais pas contre un `deny` explicite (seul `shsit.bypass` passe outre).
+Seul un flag réellement posé sur une région (ou sur la région `__global__` du monde) décide, avec la priorité WorldGuard habituelle (à égalité, `deny` l'emporte). Le flag de `__global__` ne compte que là où aucune région ne pose le sien : avec `sit` et `pose` en `allow` sur `__global__` d'un monde, les bancs et les poses marchent partout dans ce monde, sauf dans les régions qui les gardent en `deny`. Sans flag, il faut pouvoir construire dans la région ; le contournement WorldGuard compte, mais pas contre un `deny` explicite (seul `shsit.bypass` passe outre).
 
 Les poses ne créent aucune monture : les flags `ride` et `interact` n'ont donc aucun effet sur elles. Un flag `allow` rend même possible de s'asseoir dans une région protégée par `interact: deny` (le clic annulé par WorldGuard est traité quand la région dit `allow`).
 
 ## Commandes
 
-| Commande | Description | Permission |
-|---|---|---|
-| `/sit`, `/lay`, `/spin`, `/bellyflop`, `/crawl` | Prendre la pose à l'endroit où l'on se tient, ou se relever en la retapant. | `shsit.use.<nom>` |
-| `/sit playertoggle` | Interdire ou autoriser qu'on s'asseye sur soi. | aucune |
-| `/shsit reload` | Recharge `config.yml` et `messages.yml` ; si un fichier est illisible, l'ancienne configuration reste active. | `shsit.admin.reload` |
-| `/shsit list` | Liste les joueurs posés, avec leur pose et leur monde. | `shsit.admin.list` |
-| `/shsit stand <joueur>` | Relève un joueur posé. | `shsit.admin.stand` |
-| `/shsit seat <joueur> <x> <y> <z> [orientation] [hauteur] [avancée] [places]` | Assoit le joueur en ce point, avec les règles d'un clic sur un escalier. Voir « Meubles d'autres plugins ». | `shsit.admin.seat` |
+| Commande | Alias | Description | Permission |
+|---|---|---|---|
+| `/sit` | — | S'asseoir sur place, ou se relever en la retapant. | `shsit.use.sit` |
+| `/sit playertoggle` | — | Interdire ou autoriser qu'on s'asseye sur soi. | aucune |
+| `/lay` | — | S'allonger, ou se relever. | `shsit.use.lay` |
+| `/spin` | — | Tournoyer sur place, ou s'arrêter. | `shsit.use.spin` |
+| `/bellyflop` | — | S'allonger sur le ventre, ou se relever. | `shsit.use.bellyflop` |
+| `/crawl` | — | Ramper, ou se relever. | `shsit.use.crawl` |
+| `/shsit reload` | — | Recharge `config.yml` et `messages.yml` ; si un fichier est illisible, l'ancienne configuration reste active. | `shsit.admin.reload` |
+| `/shsit list` | — | Liste les joueurs posés, avec leur pose et leur monde. | `shsit.admin.list` |
+| `/shsit stand <joueur>` | — | Relève un joueur posé. | `shsit.admin.stand` |
+| `/shsit seat <joueur> <x> <y> <z> [orientation] [hauteur] [avancée] [places]` | — | Assoit le joueur en ce point, avec les règles d'un clic sur un escalier. Voir « Meubles d'autres plugins ». | `shsit.admin.seat` |
 
 Les permissions `shsit.use.*` sont `op` par défaut ; la commande vérifie elle-même la permission, y compris sous la forme `/shsit:sit`. Les sous-commandes de `/shsit` fonctionnent aussi depuis la console.
 
@@ -115,14 +124,21 @@ interactions:
 | `shsit.sit` | S'asseoir d'un clic droit sur un bloc. | `true` |
 | `shsit.playersit` | S'asseoir d'un clic droit sur un joueur. | `true` |
 | `shsit.use` | Les cinq commandes de pose (parent de `shsit.use.<nom>`). | `op` |
-| `shsit.use.sit` `.lay` `.spin` `.bellyflop` `.crawl` | Utiliser la commande. | `op` |
+| `shsit.use.sit` | Utiliser `/sit`. | `op` |
+| `shsit.use.lay` | Utiliser `/lay`. | `op` |
+| `shsit.use.spin` | Utiliser `/spin`. | `op` |
+| `shsit.use.bellyflop` | Utiliser `/bellyflop`. | `op` |
+| `shsit.use.crawl` | Utiliser `/crawl`. | `op` |
 | `shsit.bypass` | Se poser malgré les protections d'île et de région. | `op` |
 | `shsit.admin` | Toutes les sous-commandes de `/shsit` (parent de `shsit.admin.<sous-commande>`). | `op` |
-| `shsit.admin.reload` `.list` `.stand` `.seat` | Une sous-commande de `/shsit`. | `op` |
+| `shsit.admin.reload` | `/shsit reload`, recharge `config.yml` et `messages.yml`. | `op` |
+| `shsit.admin.list` | `/shsit list`, liste des joueurs posés. | `op` |
+| `shsit.admin.stand` | `/shsit stand`, relève un joueur posé. | `op` |
+| `shsit.admin.seat` | `/shsit seat`, assoit un joueur en un point (commande de clic d'un meuble d'un autre plugin, lancée par la console). | `op` |
 
 ## Configuration
 
-Fichiers par défaut du plugin. Cliquez sur un fichier pour l'ouvrir :
+Fichiers par défaut, avec des valeurs d'exemple. Cliquez sur un fichier pour l'ouvrir :
 
 <pre>
 plugins/SHSit/

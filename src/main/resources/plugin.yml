@@ -3,7 +3,7 @@ version: '${project.version}'
 main: org.Cry_Legende.sHSit.SHSit
 api-version: '1.21'
 author: Cry_Legende
-description: S'asseoir, s'allonger, ramper, tournoyer et s'asseoir sur la tête des autres, en paquets (remplace GSit).
+description: S'asseoir, s'allonger, ramper, tournoyer et s'asseoir sur la tête des autres, sans entité ni abus.
 depend: [packetevents]
 softdepend: [WorldGuard, SuperiorSkyblock2, PlaceholderAPI]
 

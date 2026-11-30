@@ -20,8 +20,7 @@ import java.util.Map;
 import java.util.logging.Logger;
 
 /**
- * Protection des régions WorldGuard. Quatre flags d'état (allow / deny), les mêmes noms que GSit pour
- * que les régions existantes gardent leur réglage : « sit », « pose » (couché, bellyflop, spin),
+ * Protection des régions WorldGuard. Quatre flags d'état (allow / deny) : « sit », « pose » (couché, bellyflop, spin),
  * « crawl » et « playersit ». Aucune monture n'est créée pour s'asseoir, donc les flags « ride » et
  * « interact » ne gênent pas : seuls ces flags comptent. Seul un flag réellement posé sur une région
  * (ou sur la région globale du monde) décide ; sans flag, il faut pouvoir construire dans la région.
