@@ -327,6 +327,7 @@ final class Sessions {
             return Result.NO_ROOM;
         }
 
+        leavePrevious(player);
         Session session = new Session(player, kind);
         // Spin : le corps tourne autour des pieds, à plat ; posé au sol il s'y enfoncerait à moitié. Il flotte donc 0,6 bloc
         // au-dessus de la surface (sans gravité pendant la pose), comme quand il était passager du faux siège.
@@ -479,6 +480,7 @@ final class Sessions {
             return Result.NO_ROOM;
         }
 
+        leavePrevious(player);
         Session session = new Session(player, Kind.LAY);
         // Le moteur de rendu vanilla dessine le corps couché de 1,52 bloc côté pieds à 0,36 côté tête de la position de
         // l'entité, 0,125 au-dessus de sa surface comme sur un matelas : pour que le corps soit centré sur la place,
@@ -548,6 +550,7 @@ final class Sessions {
         if (Space.collides(feet.getWorld(), swim)) {
             return Result.NO_ROOM;
         }
+        leavePrevious(player);
         Session session = new Session(player, kind);
         session.rest = feet;
         register(session);
@@ -661,6 +664,7 @@ final class Sessions {
         if (riders >= settings.maxStack) {
             return Result.STACK;
         }
+        leavePrevious(rider);
         Session session = new Session(rider, Kind.PLAYERSIT);
         session.carrier = target.getUniqueId();
         session.rest = rider.getLocation();
@@ -672,6 +676,17 @@ final class Sessions {
     }
 
     // ------------------------------------------------------------------ fin de pose
+
+    /**
+     * Déjà posé ailleurs (assis qui clique une autre place) : l'ancienne pose se termine avant la nouvelle, sinon sa place
+     * restait prise et son faux siège restait affiché chez les autres jusqu'au redémarrage.
+     */
+    private void leavePrevious(Player player) {
+        Session previous = byPlayer.get(player.getUniqueId());
+        if (previous != null) {
+            end(previous, false);
+        }
+    }
 
     void end(Player player, boolean relocate) {
         Session session = byPlayer.get(player.getUniqueId());
