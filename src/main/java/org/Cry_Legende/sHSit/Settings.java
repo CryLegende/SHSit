@@ -53,8 +53,8 @@ final class Settings {
         islandVisitors = config.getBoolean("island.visitors", false);
     }
 
-    static Settings load(JavaPlugin plugin) {
-        return new Settings(plugin, plugin.getConfig());
+    static Settings load(JavaPlugin plugin, FileConfiguration config) {
+        return new Settings(plugin, config);
     }
 
     private static DyeColor parseColor(JavaPlugin plugin, String name) {

@@ -40,13 +40,13 @@ final class Messages {
      * Crée messages.yml s'il n'existe pas : le fichier du jar, dont les textes sont remplacés par ceux de l'ancienne
      * section messages: de config.yml quand elle existe.
      */
-    static void prepare(JavaPlugin plugin) {
+    static void prepare(JavaPlugin plugin, ConfigurationSection config) {
         File file = new File(plugin.getDataFolder(), "messages.yml");
         if (file.exists()) {
             return;
         }
         plugin.saveResource("messages.yml", false);
-        ConfigurationSection legacy = plugin.getConfig().getConfigurationSection("messages");
+        ConfigurationSection legacy = config.getConfigurationSection("messages");
         if (legacy == null) {
             return;
         }
@@ -67,11 +67,12 @@ final class Messages {
         }
     }
 
-    /** Lit messages.yml ; lève l'erreur YAML telle quelle pour que l'appelant garde l'ancien état. */
+    /**
+     * Lit messages.yml (et y ajoute les messages nouveaux du jar) ; lève l'erreur YAML telle quelle pour que l'appelant
+     * garde l'ancien état.
+     */
     static Messages load(JavaPlugin plugin) throws IOException, InvalidConfigurationException {
-        YamlConfiguration yaml = new YamlConfiguration();
-        yaml.load(new File(plugin.getDataFolder(), "messages.yml"));
-        return merge(yaml, jarDefaults(plugin));
+        return merge(FichierConfig.charger(plugin, "messages.yml"), jarDefaults(plugin));
     }
 
     /** Textes du jar seuls, quand messages.yml est illisible au démarrage. */

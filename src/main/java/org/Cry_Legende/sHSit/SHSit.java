@@ -5,8 +5,10 @@ import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 
 /**
  * SHSit : s'asseoir, s'allonger, ramper, tournoyer et s'asseoir sur la tête des autres.
@@ -15,6 +17,7 @@ import java.io.IOException;
  */
 public final class SHSit extends JavaPlugin {
 
+    private YamlConfiguration config;
     private Settings settings;
     private Messages messages;
     private Sessions sessions;
@@ -35,10 +38,15 @@ public final class SHSit extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        saveDefaultConfig();
-        settings = Settings.load(this);
+        try {
+            config = FichierConfig.charger(this, "config.yml");
+        } catch (IOException | InvalidConfigurationException e) {
+            getLogger().warning("config.yml illisible, valeurs du jar utilisées : " + e.getMessage());
+            config = jarConfig();
+        }
+        settings = Settings.load(this, config);
         // Crée messages.yml au premier démarrage, avec les textes de l'ancienne section messages: de config.yml
-        Messages.prepare(this);
+        Messages.prepare(this, config);
         try {
             messages = Messages.load(this);
         } catch (IOException | InvalidConfigurationException e) {
@@ -115,31 +123,36 @@ public final class SHSit extends JavaPlugin {
     }
 
     /**
-     * Relit config.yml et messages.yml. Les deux sont lus à part et ne remplacent l'état en cours que s'ils sont
-     * valides ; sinon l'ancienne configuration reste active et l'exception porte le fichier en cause.
+     * Relit config.yml et messages.yml (et y ajoute les options nouvelles du jar). Les deux sont lus à part et ne
+     * remplacent l'état en cours que s'ils sont valides ; sinon l'ancienne configuration reste active et l'exception
+     * porte le fichier en cause.
      */
     void reload() throws ReloadException {
-        readYaml("config.yml");
+        YamlConfiguration loadedConfig;
+        try {
+            loadedConfig = FichierConfig.charger(this, "config.yml");
+        } catch (IOException | InvalidConfigurationException e) {
+            throw new ReloadException("config.yml", e);
+        }
         Messages loaded;
         try {
-            readYaml("messages.yml");
             loaded = Messages.load(this);
         } catch (IOException | InvalidConfigurationException e) {
             throw new ReloadException("messages.yml", e);
         }
-        reloadConfig();
-        settings = Settings.load(this);
+        config = loadedConfig;
+        settings = Settings.load(this, config);
         messages = loaded;
     }
 
-    private YamlConfiguration readYaml(String name) throws ReloadException {
-        YamlConfiguration yaml = new YamlConfiguration();
-        try {
-            yaml.load(new File(getDataFolder(), name));
-        } catch (IOException | InvalidConfigurationException e) {
-            throw new ReloadException(name, e);
+    /** config.yml du jar, quand celui du serveur est illisible au démarrage. */
+    private YamlConfiguration jarConfig() {
+        try (InputStream in = getResource("config.yml")) {
+            return in == null ? new YamlConfiguration()
+                    : YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            return new YamlConfiguration();
         }
-        return yaml;
     }
 
     /** Fichier de configuration illisible pendant un reload. */
