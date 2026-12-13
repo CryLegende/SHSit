@@ -6,7 +6,7 @@
 
 *S'asseoir, s'allonger, ramper, tournoyer et s'asseoir sur la tête des autres, sans entité ni abus.*
 
-<img src="https://img.shields.io/badge/Paper-26.3-f2a900?style=for-the-badge" alt="Paper 26.3"> <img src="https://img.shields.io/badge/Java-25-e76f00?style=for-the-badge" alt="Java 25"> <img src="https://img.shields.io/badge/SkyHand-Opale-3aa655?style=for-the-badge" alt="SkyHand Opale">
+<img src="https://img.shields.io/badge/Paper-26.3-f2a900?style=for-the-badge" alt="Paper 26.3"> <img src="https://img.shields.io/badge/Java-25-e76f00?style=for-the-badge" alt="Java 25"> <img src="https://img.shields.io/badge/SkyHand-Opale%20%C2%B7%20Lobby-3aa655?style=for-the-badge" alt="SkyHand Opale · Lobby">
 
 </div>
 
@@ -28,7 +28,7 @@ Rien n'est posé dans le monde : le siège est un **faux véhicule invisible env
 
 Se relever : accroupi (maj) ou retaper la commande. Un tapis posé sur une dalle haute (banc) se vise aussi en cliquant la dalle qui le porte. Sur un escalier, le joueur est tourné vers le côté ouvert.
 
-Utilisé sur : **Opale**.
+Utilisé sur : **Opale · Lobby**.
 
 Avec **PlaceholderAPI** (facultatif) : `%shsit_pose%` donne la pose du joueur (`sit`, `lay`, `spin`, `bellyflop`, `crawl`, `playersit`, vide s'il n'est pas posé) et `%shsit_assis%` vaut `true` quand il est assis (sur un bloc, sur place ou sur la tête d'un joueur). Un autre plugin peut ainsi tenir compte d'un joueur assis (énigme de présence SHEnigmes, condition de dialogue...).
 
