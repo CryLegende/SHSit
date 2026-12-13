@@ -236,7 +236,7 @@ final class Sessions {
             if (regions != null && !regions.allows(player, guardAt, kind)) {
                 return Result.REGION;
             }
-            if (islands != null && !islands.allows(player, guardAt, settings)) {
+            if (islands != null && !islands.allows(player, guardAt)) {
                 return Result.ISLAND;
             }
         }
@@ -857,7 +857,7 @@ final class Sessions {
                         end(session, true);
                     } else if (session.age % 10 == 0 && !player.hasPermission("shsit.bypass")
                             && ((regions != null && !regions.allows(player, player.getLocation(), Kind.PLAYERSIT))
-                            || (islands != null && !islands.allows(player, player.getLocation(), plugin.settings())))) {
+                            || (islands != null && !islands.allows(player, player.getLocation())))) {
                         end(session, true);
                     }
                 }

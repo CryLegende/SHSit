@@ -25,6 +25,12 @@
 #
 # Les textes sont dans messages.yml.
 #
+# Îles SuperiorSkyblock2 : le privilège d'île « S'asseoir » (SIT) du menu des permissions de l'île décide de toutes les
+# poses de SHSit sur l'île (s'asseoir, s'allonger, ramper, tournoyer, monter sur la tête d'un joueur, sièges des
+# décorations). Il est donné par défaut à tous les rôles, visiteurs compris (island-roles.guest.permissions de
+# SuperiorSkyblock2) ; le chef de l'île le coupe par rôle ou par joueur. L'île du spawn est publique : seules les
+# régions WorldGuard y règlent les poses.
+#
 # PlaceholderAPI (facultatif) :
 #   %shsit_pose%                        Pose du joueur : sit, lay, spin, bellyflop, crawl, playersit, ou vide.
 #   %shsit_assis%                       true s'il est assis (sit ou playersit), false sinon.
@@ -36,7 +42,8 @@
 #   playersit  : s'asseoir sur un joueur
 # Sans flag, il faut pouvoir construire dans la région. Aucune monture n'est créée pour s'asseoir, donc les
 # flags ride et interact ne gênent pas ; un flag allow rend même possible de s'asseoir dans une région
-# protégée par interact: deny. Les îles SuperiorSkyblock2 sont réservées aux membres (voir island).
+# protégée par interact: deny. Sur une île SuperiorSkyblock2, le privilège d'île
+# « S'asseoir » (SIT) décide de toutes les poses : voir plus haut.
 
 settings:
   # Mondes où l'on peut se poser (liste vide = tous les mondes)
@@ -79,10 +86,3 @@ blocks:
   - '#minecraft:wool_carpets'
   - minecraft:moss_carpet
   - minecraft:pale_moss_carpet
-
-# Îles SuperiorSkyblock2 : les membres de l'île peuvent toujours se poser (l'île du spawn est publique)
-island:
-  # Les joueurs coop de l'île peuvent se poser
-  coop: true
-  # Les visiteurs peuvent se poser
-  visitors: false

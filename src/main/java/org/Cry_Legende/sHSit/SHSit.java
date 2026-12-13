@@ -34,6 +34,10 @@ public final class SHSit extends JavaPlugin {
                 getLogger().warning("WorldGuard illisible, flags ignorés : " + e);
             }
         }
+        // Le privilège d'île doit exister avant l'activation de SuperiorSkyblock2, qui lit alors les privilèges de ses rôles.
+        if (getServer().getPluginManager().getPlugin("SuperiorSkyblock2") != null) {
+            IslandGuard.register(getLogger());
+        }
     }
 
     @Override
@@ -65,7 +69,7 @@ public final class SHSit extends JavaPlugin {
         if (getServer().getPluginManager().isPluginEnabled("SuperiorSkyblock2")) {
             try {
                 islands = new IslandGuard();
-            } catch (LinkageError e) {
+            } catch (IllegalStateException | LinkageError e) {
                 getLogger().warning("SuperiorSkyblock2 illisible, protection des îles désactivée : " + e);
             }
         }

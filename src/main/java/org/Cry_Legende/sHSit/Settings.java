@@ -28,8 +28,6 @@ final class Settings {
     final int maxStack;
     final boolean ejectOnSneak;
     final Set<Material> seatBlocks;
-    final boolean islandCoop;
-    final boolean islandVisitors;
 
     private Settings(JavaPlugin plugin, FileConfiguration config) {
         worlds = new HashSet<>(config.getStringList("settings.worlds"));
@@ -49,8 +47,6 @@ final class Settings {
         maxStack = Math.max(1, config.getInt("playersit.max-stack", 3));
         ejectOnSneak = config.getBoolean("playersit.eject-on-sneak", true);
         seatBlocks = parseBlocks(plugin, config.getStringList("blocks"));
-        islandCoop = config.getBoolean("island.coop", true);
-        islandVisitors = config.getBoolean("island.visitors", false);
     }
 
     static Settings load(JavaPlugin plugin, FileConfiguration config) {

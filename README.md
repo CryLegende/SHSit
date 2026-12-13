@@ -55,7 +55,7 @@ Avec **PlaceholderAPI** (facultatif) : `%shsit_pose%` donne la pose du joueur (`
 | Bouger alors qu'on est posé (client modifié) | Le serveur ne voit plus bouger un joueur posé : une dérive est recalée, un vrai déplacement met fin à la pose. Le bellyflop ramène celui qui avance. |
 | Spammer pour décaler la position | Délai entre deux poses, une pose par joueur, une personne par bloc. |
 | Se faire porter hors d'une zone | Le joueur assis sur une tête est descendu dès que la région ou l'île où il arrive l'interdit, et quand le porteur s'accroupit. |
-| S'asseoir sur l'île d'un autre | Membres de l'île et coop seulement (SuperiorSkyblock2), visiteurs réglables. L'île du spawn est publique. |
+| S'asseoir sur l'île d'un autre | Le privilège d'île « S'asseoir » (SuperiorSkyblock2) décide de toutes les poses sur l'île, sièges des décorations compris : donné par défaut à tous les rôles, visiteurs compris, le chef de l'île le règle par rôle ou par joueur dans le menu des permissions de l'île. L'île du spawn est publique. |
 | Se poser là où c'est interdit | Un flag WorldGuard par fonction (voir plus bas). |
 | Téléportation, mort ou déconnexion posé | La pose s'arrête avant, le joueur n'est jamais ramené sur le siège. |
 | Support cassé, déplacé ou remplacé | Le joueur est relevé tout de suite. |
@@ -117,6 +117,10 @@ interactions:
 - Le siège tient tant que l'entité qui le porte existe (zone de clic, collision ou porte-armure sous l'assise) : meuble cassé, le joueur se relève, sur son point de départ comme ailleurs.
 - Une orientation illisible (placeholder non remplacé par une version trop ancienne du plugin du meuble) est signalée une fois dans la console et le joueur regarde du côté d'où il vient.
 
+## Privilège d'île
+
+SHSit enregistre le privilège SuperiorSkyblock2 `SIT`, affiché « S'asseoir » dans le menu des permissions de l'île. Il décide de s'asseoir (escaliers, dalles, tapis, sièges des décorations), de s'allonger, de ramper, de tournoyer et de monter sur la tête d'un joueur, sur l'île seulement. Il faut le lister dans `island-roles.guest.permissions` de SuperiorSkyblock2 pour qu'il soit accordé par défaut à tous les rôles, et ajouter son entrée `SIT` à `menus/permissions.yml`. Le mode contournement des administrateurs (`/is admin bypass`) passe toujours.
+
 ## Permissions
 
 | Permission | Description | Par défaut |
@@ -146,7 +150,7 @@ plugins/SHSit/
 └── <a href="src/main/resources/messages.yml">messages.yml</a>
 </pre>
 
-`config.yml` contient les mondes autorisés, le délai, la portée, les fonctions actives, l'empilement des joueurs, la liste des blocs et les règles d'île ; `messages.yml` tous les textes. Les clés sont expliquées en commentaire. `settings.debug: true` écrit dans la console la raison de chaque refus et la décision de WorldGuard.
+`config.yml` contient les mondes autorisés, le délai, la portée, les fonctions actives, l'empilement des joueurs et la liste des blocs ; `messages.yml` tous les textes. Les clés sont expliquées en commentaire. `settings.debug: true` écrit dans la console la raison de chaque refus et la décision de WorldGuard.
 
 ## Compilation
 
