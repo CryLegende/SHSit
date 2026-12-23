@@ -115,6 +115,10 @@ final class SitListener implements Listener {
             return;
         }
         Player rider = event.getPlayer();
+        // un membre du staff invisible ne monte sur personne : le porteur lirait son pseudo
+        if (!target.canSee(rider)) {
+            return;
+        }
         if (rider.isSneaking() || !rider.hasPermission("shsit.playersit")
                 || (plugin.settings().emptyHand && handsBusy(rider))) {
             skipped(rider, "clic sur " + target.getName() + " ignoré (accroupi " + rider.isSneaking() + ", permission "

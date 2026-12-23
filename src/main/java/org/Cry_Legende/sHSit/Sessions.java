@@ -687,6 +687,9 @@ final class Sessions {
         while (bottom.getVehicle() instanceof Player below) {
             bottom = below;
         }
+        if (bottom instanceof Player below && !below.canSee(rider)) {
+            return;
+        }
         Component message = plugin.messages().get(plugin.settings().ejectOnSneak ? "carried" : "carried-no-eject",
                 "player", rider.getName());
         if (message != null) {
