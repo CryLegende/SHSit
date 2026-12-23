@@ -20,6 +20,13 @@ target-refuses: '&7&l« &c&lSH &8&l» &7Ce joueur &cne veut pas &7qu''on s''asse
 stack-full: '&7&l« &c&lSH &8&l» &7Il y a &cdéjà trop de monde &7sur cette tête.'
 no-permission: '&7&l« &c&lSH &8&l» &7Cette commande est réservée aux joueurs &fVIP&7.'
 
+# Barre d'action du porteur quand un joueur monte sur sa tête ({player} = ce joueur). carried-no-eject sert quand
+# playersit.eject-on-sneak est à false.
+carried: '&e{player} &7est sur votre tête. &eAccroupissez-vous &7pour faire descendre.'
+carried-no-eject: '&e{player} &7est sur votre tête.'
+# Chat du porteur, la première fois après sa connexion.
+carried-refuse: '&7&l« &e&lSH &8&l» &7Pour ne plus porter personne : &e/sit playertoggle&7.'
+
 # Couché : barre d'action affichée quand le joueur s'allonge
 lay-hint: '&7Vous êtes &eallongé&7 : accroupissez-vous pour vous relever.'
 

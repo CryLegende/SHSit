@@ -174,6 +174,8 @@ final class Sessions {
     private final Map<BlockKey, UUID> byBlock = new ConcurrentHashMap<>();
     private final Map<UUID, Long> lastStart = new HashMap<>();
     private final Set<UUID> selfTeleport = new HashSet<>();
+    /** Porteurs qui ont déjà lu comment refuser, depuis leur connexion. */
+    private final Set<UUID> told = ConcurrentHashMap.newKeySet();
     private CrawlHandler crawlHandler;
     private int crawlers;
 
@@ -672,7 +674,29 @@ final class Sessions {
             return Result.FAILED;
         }
         register(session);
+        tellCarrier(target, rider);
         return Result.OK;
+    }
+
+    /**
+     * Le porteur lit qui vient de monter sur sa tête et comment faire descendre. Sur une pile, c'est celui du bas, chez
+     * qui toute la pile est posée.
+     */
+    private void tellCarrier(Player target, Player rider) {
+        Entity bottom = target;
+        while (bottom.getVehicle() instanceof Player below) {
+            bottom = below;
+        }
+        Component message = plugin.messages().get(plugin.settings().ejectOnSneak ? "carried" : "carried-no-eject",
+                "player", rider.getName());
+        if (message != null) {
+            bottom.sendActionBar(message);
+        }
+        // une fois par connexion : comment ne plus porter personne
+        Component refuse = plugin.messages().get("carried-refuse");
+        if (refuse != null && bottom instanceof Player carrier && told.add(carrier.getUniqueId())) {
+            carrier.sendMessage(refuse);
+        }
     }
 
     // ------------------------------------------------------------------ fin de pose
@@ -784,6 +808,7 @@ final class Sessions {
     }
 
     void forget(Player player) {
+        told.remove(player.getUniqueId());
         lastStart.remove(player.getUniqueId());
         selfTeleport.remove(player.getUniqueId());
     }
