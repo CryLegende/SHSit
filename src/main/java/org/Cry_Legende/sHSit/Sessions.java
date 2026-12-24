@@ -34,7 +34,6 @@ import org.bukkit.util.Vector;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -103,7 +102,7 @@ final class Sessions {
         int ceilingBoxId;
         UUID ceilingBoxUuid;
         Location ceilingAt;
-        final Set<UUID> viewers = new HashSet<>();
+        final Set<UUID> viewers = ConcurrentHashMap.newKeySet();
         int age;
 
         Session(Player player, Kind kind) {
@@ -178,8 +177,8 @@ final class Sessions {
     // (ni clé ni valeur nulle : register() ne pose le bloc que s'il y a un support)
     private final Map<UUID, Session> byPlayer = new ConcurrentHashMap<>();
     private final Map<BlockKey, UUID> byBlock = new ConcurrentHashMap<>();
-    private final Map<UUID, Long> lastStart = new HashMap<>();
-    private final Set<UUID> selfTeleport = new HashSet<>();
+    private final Map<UUID, Long> lastStart = new ConcurrentHashMap<>();
+    private final Set<UUID> selfTeleport = ConcurrentHashMap.newKeySet();
     /** Porteurs qui ont déjà lu comment refuser, depuis leur connexion. */
     private final Set<UUID> told = ConcurrentHashMap.newKeySet();
     private CrawlHandler crawlHandler;
@@ -605,11 +604,7 @@ final class Sessions {
         if (kind == Kind.BELLYFLOP) {
             freeze(player, false);
         }
-        if (crawlHandler == null) {
-            crawlHandler = new CrawlHandler();
-            Bukkit.getPluginManager().registerEvents(crawlHandler, plugin);
-        }
-        crawlers++;
+        crawling(1);
         session.ceilingSupportId = Packets.newEntityId();
         session.ceilingSupportUuid = UUID.randomUUID();
         session.ceilingBoxId = Packets.newEntityId();
@@ -637,6 +632,18 @@ final class Sessions {
         }
         session.ceilingAt = want;
         Packets.teleport(session.player, session.ceilingSupportId, want);
+    }
+
+    /** Un joueur de plus ou de moins qui rampe : les écouteurs arrivent avec le premier et partent avec le dernier. */
+    private synchronized void crawling(int change) {
+        crawlers = Math.max(0, crawlers + change);
+        if (crawlers > 0 && crawlHandler == null) {
+            crawlHandler = new CrawlHandler();
+            Bukkit.getPluginManager().registerEvents(crawlHandler, plugin);
+        } else if (crawlers == 0 && crawlHandler != null) {
+            HandlerList.unregisterAll(crawlHandler);
+            crawlHandler = null;
+        }
     }
 
     /** Écouteurs du ramper, enregistrés seulement tant que quelqu'un rampe. */
@@ -768,7 +775,8 @@ final class Sessions {
     }
 
     private void end(Session session, boolean relocate) {
-        if (byPlayer.get(session.player.getUniqueId()) != session) {
+        // Retirée d'abord : deux fils qui finissent la même pose en même temps ne la finissent qu'une fois
+        if (!unregister(session)) {
             return;
         }
         if (plugin.settings().debug) {
@@ -776,7 +784,6 @@ final class Sessions {
             plugin.getLogger().info(session.player.getName() + " -> fin de " + session.kind.id + " (replacé : " + relocate
                     + ") par " + trace[1].getMethodName() + " <- " + (trace.length > 2 ? trace[2].getMethodName() : "?"));
         }
-        unregister(session);
         Player player = session.player;
         switch (session.kind) {
             case SIT, SPIN, LAY -> {
@@ -802,11 +809,7 @@ final class Sessions {
                 if (session.ceilingAt != null) {
                     Packets.destroy(player, session.ceilingBoxId, session.ceilingSupportId);
                 }
-                if (--crawlers <= 0 && crawlHandler != null) {
-                    HandlerList.unregisterAll(crawlHandler);
-                    crawlHandler = null;
-                    crawlers = 0;
-                }
+                crawling(-1);
             }
             case PLAYERSIT -> player.leaveVehicle();
         }
@@ -1078,12 +1081,17 @@ final class Sessions {
         remember(session);
     }
 
-    private void unregister(Session session) {
-        session.player.getPersistentDataContainer().remove(standKey);
-        byPlayer.remove(session.player.getUniqueId());
-        if (session.support != null && !session.furniture) {
-            byBlock.remove(session.support);
+    /** Faux si cette pose était déjà finie. */
+    private boolean unregister(Session session) {
+        UUID id = session.player.getUniqueId();
+        if (!byPlayer.remove(id, session)) {
+            return false;
         }
+        session.player.getPersistentDataContainer().remove(standKey);
+        if (session.support != null && !session.furniture) {
+            byBlock.remove(session.support, id);
+        }
+        return true;
     }
 
     /** Faux si un autre plugin a refusé la téléportation (région fermée, parcours) : le joueur n'a alors pas bougé. */

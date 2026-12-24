@@ -24,16 +24,16 @@ import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.util.Vector;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /** Événements : s'asseoir d'un clic (sur un bloc ou sur un joueur) et tout ce qui met fin à une pose. */
 final class SitListener implements Listener {
 
     private final SHSit plugin;
     private final Sessions sessions;
-    private final Map<UUID, Long> lastWarning = new HashMap<>();
+    private final Map<UUID, Long> lastWarning = new ConcurrentHashMap<>();
 
     SitListener(SHSit plugin, Sessions sessions) {
         this.plugin = plugin;
