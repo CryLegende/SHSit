@@ -1,14 +1,12 @@
 package org.Cry_Legende.sHSit;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import org.Cry_Legende.socle.Couleurs;
 import org.Cry_Legende.socle.FichierConfig;
-import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -17,7 +15,6 @@ import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
-import java.util.logging.Level;
 
 /**
  * Textes de messages.yml (codes &amp; et couleurs hex &amp;#RRGGBB). Une clé absente du fichier prend le texte du jar,
@@ -25,47 +22,10 @@ import java.util.logging.Level;
  */
 final class Messages {
 
-    private static final LegacyComponentSerializer LEGACY =
-            LegacyComponentSerializer.builder().character('&').hexColors().build();
-
-    /** Clés de l'ancienne section messages: de config.yml dont la forme a changé : leur texte n'est pas repris. */
-    private static final Set<String> NOT_MIGRATED = Set.of("usage");
-
     private final Map<String, String> texts;
 
     private Messages(Map<String, String> texts) {
         this.texts = texts;
-    }
-
-    /**
-     * Crée messages.yml s'il n'existe pas : le fichier du jar, dont les textes sont remplacés par ceux de l'ancienne
-     * section messages: de config.yml quand elle existe.
-     */
-    static void prepare(JavaPlugin plugin, ConfigurationSection config) {
-        File file = new File(plugin.getDataFolder(), "messages.yml");
-        if (file.exists()) {
-            return;
-        }
-        plugin.saveResource("messages.yml", false);
-        ConfigurationSection legacy = config.getConfigurationSection("messages");
-        if (legacy == null) {
-            return;
-        }
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
-        boolean changed = false;
-        for (String key : legacy.getKeys(false)) {
-            if (!NOT_MIGRATED.contains(key) && legacy.isString(key) && yaml.isString(key)) {
-                yaml.set(key, legacy.getString(key));
-                changed = true;
-            }
-        }
-        if (changed) {
-            try {
-                yaml.save(file);
-            } catch (IOException e) {
-                plugin.getLogger().log(Level.WARNING, "Écriture de messages.yml impossible : " + e.getMessage());
-            }
-        }
     }
 
     /**
@@ -112,6 +72,6 @@ final class Messages {
         for (int i = 0; i + 1 < pairs.length; i += 2) {
             text = text.replace("{" + pairs[i] + "}", pairs[i + 1]);
         }
-        return LEGACY.deserialize(text);
+        return Couleurs.composant(text);
     }
 }

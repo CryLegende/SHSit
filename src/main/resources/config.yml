@@ -13,6 +13,8 @@
 #                                       configuration reste active.
 #   /shsit list                         Joueurs posés, avec leur pose et leur monde (console possible).
 #   /shsit stand <joueur>               Relève un joueur posé (console possible).
+#   /shsit seat <joueur> <x> <y> <z> [orientation|~] [hauteur] [avancée] [places]
+#                                       Assoit un joueur sur un meuble d'un autre plugin (commande de clic du meuble).
 #
 # Permissions :
 #   shsit.use                           Les cinq commandes de pose (op par défaut).
@@ -21,7 +23,7 @@
 #   shsit.playersit                     S'asseoir d'un clic droit sur un joueur (tout le monde par défaut).
 #   shsit.bypass                        Se poser malgré les protections d'île et de région (op par défaut).
 #   shsit.admin                         Toutes les sous-commandes de /shsit (op par défaut).
-#   shsit.admin.reload .list .stand     Une sous-commande de /shsit (op par défaut).
+#   shsit.admin.reload .list .stand .seat   Une sous-commande de /shsit (op par défaut).
 #
 # Les textes sont dans messages.yml.
 #

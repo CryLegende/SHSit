@@ -48,16 +48,14 @@ public final class SHSit extends JavaPlugin {
         try {
             config = FichierConfig.charger(this, "config.yml");
         } catch (IOException | InvalidConfigurationException e) {
-            getLogger().warning("config.yml illisible, valeurs du jar utilisées : " + e.getMessage());
+            getLogger().warning(e.getMessage() + ". Les valeurs du jar sont utilisées.");
             config = jarConfig();
         }
         settings = Settings.load(this, config);
-        // Crée messages.yml au premier démarrage, avec les textes de l'ancienne section messages: de config.yml
-        Messages.prepare(this, config);
         try {
             messages = Messages.load(this);
         } catch (IOException | InvalidConfigurationException e) {
-            getLogger().warning("messages.yml illisible, textes du jar utilisés : " + e.getMessage());
+            getLogger().warning(e.getMessage() + ". Les textes du jar sont utilisés.");
             messages = Messages.defaults(this);
         }
 
@@ -121,10 +119,6 @@ public final class SHSit extends JavaPlugin {
         return messages;
     }
 
-    Sessions sessions() {
-        return sessions;
-    }
-
     RegionGuard regions() {
         return regions;
     }
@@ -168,8 +162,14 @@ public final class SHSit extends JavaPlugin {
         final String file;
 
         ReloadException(String file, Throwable cause) {
-            super(cause.getMessage() == null ? cause.toString() : cause.getMessage().lines().findFirst().orElse(""), cause);
+            super(reason(cause), cause);
             this.file = file;
+        }
+
+        /** Le problème et sa ligne, sans le nom du fichier que le message donne déjà. */
+        private static String reason(Throwable cause) {
+            Throwable clear = cause.getCause() instanceof InvalidConfigurationException inside ? inside : cause;
+            return clear.getMessage() == null ? clear.toString() : clear.getMessage();
         }
     }
 }

@@ -46,7 +46,7 @@ import java.util.UUID;
  */
 final class Packets {
 
-    // Indices des métadonnées sur 26.3 : Entity#flags, Entity#silent, Entity#noGravity, Entity#pose, LivingEntity#flags,
+    // Numéros des données d'entités (demandés au serveur par le socle) : Entity#flags, Entity#silent, Entity#noGravity, Entity#pose, LivingEntity#flags,
     // LivingEntity#sleepingPos, Avatar#mainHand, Avatar#modelCustomisation (couches du skin)
     private static final int SHARED_FLAGS = Numeros.DRAPEAUX;
     private static final int SILENT = Numeros.SILENCE;
