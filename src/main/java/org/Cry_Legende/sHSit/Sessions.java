@@ -66,7 +66,7 @@ final class Sessions {
     static final class Session {
         final Player player;
         final Kind kind;
-        /** Où le joueur se tenait avant la pose. */
+        /** Où le joueur se tenait debout avant de se poser (gardé quand il passe d'un siège à l'autre). */
         final Location origin;
         /** Où le serveur voit le joueur pendant la pose : il ne doit plus bouger. */
         Location rest;
@@ -107,9 +107,13 @@ final class Sessions {
         int age;
 
         Session(Player player, Kind kind) {
+            this(player, kind, player.getLocation());
+        }
+
+        Session(Player player, Kind kind, Location origin) {
             this.player = player;
             this.kind = kind;
-            this.origin = player.getLocation();
+            this.origin = origin;
         }
     }
 
@@ -143,6 +147,8 @@ final class Sessions {
     private static final double JUMP_DROP = 3.0;
     /** Distance maximale entre le siège et un sol trouvé autour de lui. */
     private static final double STAND_REACH = 3.0;
+    /** Écart à partir duquel un joueur posé n'est plus là où le serveur le tient : seul un client modifié y arrive. */
+    private static final double DRIFT = 0.5;
     /** Hauteur de la tête assise au-dessus de la surface du siège (pieds à 0,6 sous la surface, yeux à 1,62 des pieds). */
     private static final double SEAT_DROP = 0.6;
     /** Décalage de l'entité couchée vers la tête par rapport au centre du corps (voir attemptLay). */
@@ -220,6 +226,11 @@ final class Sessions {
         if (!settings.enabled.contains(kind)) {
             return Result.DISABLED;
         }
+        Session current = byPlayer.get(player.getUniqueId());
+        if (current != null && drifted(current, player)) {
+            end(current, true);
+            return Result.UNAVAILABLE;
+        }
         Long last = lastStart.get(player.getUniqueId());
         if (last != null && System.currentTimeMillis() - last < settings.cooldownMillis) {
             return Result.COOLDOWN;
@@ -231,18 +242,33 @@ final class Sessions {
         if (!settings.worlds.isEmpty() && !settings.worlds.contains(world.getName())) {
             return Result.WORLD;
         }
-        if (!player.hasPermission("shsit.bypass")) {
-            if (plugin.settings().debug && regions != null) {
-                plugin.getLogger().info(player.getName() + " -> région : " + regions.describe(player, guardAt, kind));
-            }
-            if (regions != null && !regions.allows(player, guardAt, kind)) {
-                return Result.REGION;
-            }
-            if (islands != null && !islands.allows(player, guardAt)) {
-                return Result.ISLAND;
-            }
+        if (settings.debug && regions != null) {
+            plugin.getLogger().info(player.getName() + " -> région : " + regions.describe(player, guardAt, kind));
         }
-        return null;
+        return forbidden(player, kind, guardAt);
+    }
+
+    /**
+     * Le joueur n'est plus là où sa pose le tient. Le serveur garde un joueur assis dans le bloc de son siège : un client
+     * modifié qui bouge quand même en sortirait de l'autre côté du sol. Sa place du moment ne compte alors plus.
+     */
+    private static boolean drifted(Session session, Player player) {
+        if (session.kind == Kind.CRAWL || session.kind == Kind.PLAYERSIT || session.kind == Kind.LAY && !session.active) {
+            return false;
+        }
+        Location here = player.getLocation();
+        return here.getWorld() != session.rest.getWorld() || here.distanceSquared(session.rest) > DRIFT * DRIFT;
+    }
+
+    /** Ce qui interdit cette pose à cet endroit (région ou île), ou null. */
+    private Result forbidden(Player player, Kind kind, Location at) {
+        if (player.hasPermission("shsit.bypass")) {
+            return null;
+        }
+        if (regions != null && !regions.allows(player, at, kind)) {
+            return Result.REGION;
+        }
+        return islands != null && !islands.allows(player, at) ? Result.ISLAND : null;
     }
 
     private boolean isFree(Player player) {
@@ -329,8 +355,20 @@ final class Sessions {
             return Result.NO_ROOM;
         }
 
+        Session previous = byPlayer.get(player.getUniqueId());
+        Location origin = feet;
+        if (previous != null) {
+            // D'un siège à l'autre, il ne s'est jamais tenu debout près du premier : il se relèvera là où il se tenait avant de
+            // s'asseoir. Sinon, deux sièges vus par une petite ouverture suffiraient pour entrer dans une pièce fermée.
+            origin = standPoint(player, previous, false);
+            if (origin == null || !usable(world, seat.toVector().add(new Vector(0.0, 0.5, 0.0)), origin, support,
+                    settings.maxDistance + 2.0)) {
+                return blocked(player, "trop loin ou hors de vue de là où il se tenait avant de s'asseoir");
+            }
+        }
+
         leavePrevious(player);
-        Session session = new Session(player, kind);
+        Session session = new Session(player, kind, origin);
         // Spin : le corps tourne autour des pieds, à plat ; posé au sol il s'y enfoncerait à moitié. Il flotte donc 0,6 bloc
         // au-dessus de la surface (sans gravité pendant la pose), comme quand il était passager du faux siège.
         Location rest = new Location(world, seat.getX(), spin ? seat.getY() + SEAT_DROP : seat.getY() - SEAT_DROP, seat.getZ(),
@@ -1089,7 +1127,7 @@ final class Sessions {
         }
         // Le siège ne cache pas le sol à celui qui s'y trouve : son bloc ne compte pas comme un mur
         Block seatBlock = session.support == null ? null : session.support.block();
-        if (keepCurrent && usable(world, center, here, seatBlock, STAND_REACH)) {
+        if (keepCurrent && !drifted(session, player) && usable(world, center, here, seatBlock, STAND_REACH)) {
             return null;
         }
         // Son point de départ peut être aussi loin que porte un clic : il s'y tenait un instant plus tôt
