@@ -1,5 +1,7 @@
 package org.Cry_Legende.sHSit;
 
+import org.Cry_Legende.socle.FichierConfig;
+import org.Cry_Legende.socle.Socle;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -42,6 +44,7 @@ public final class SHSit extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        Socle.demarrer(this);
         try {
             config = FichierConfig.charger(this, "config.yml");
         } catch (IOException | InvalidConfigurationException e) {

@@ -4,6 +4,13 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
+    <parent>
+        <groupId>org.Cry_Legende</groupId>
+        <artifactId>SHSocle-parent</artifactId>
+        <version>1.0</version>
+        <relativePath/>
+    </parent>
+
     <groupId>org.Cry_Legende</groupId>
     <artifactId>SHSit</artifactId>
     <version>1.9.1</version>
@@ -12,8 +19,7 @@
     <name>SHSit</name>
 
     <properties>
-        <java.version>25</java.version>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <socle.paquet>org.Cry_Legende.sHSit.socle</socle.paquet>
     </properties>
 
     <build>
@@ -21,29 +27,9 @@
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.13.0</version>
-                <configuration>
-                    <release>${java.version}</release>
-                </configuration>
+                <artifactId>maven-shade-plugin</artifactId>
             </plugin>
         </plugins>
-        <resources>
-            <resource>
-                <directory>src/main/resources</directory>
-                <filtering>true</filtering>
-                <includes>
-                    <include>plugin.yml</include>
-                </includes>
-            </resource>
-            <resource>
-                <directory>src/main/resources</directory>
-                <filtering>false</filtering>
-                <excludes>
-                    <exclude>plugin.yml</exclude>
-                </excludes>
-            </resource>
-        </resources>
     </build>
 
     <repositories>
@@ -71,17 +57,17 @@
 
     <dependencies>
         <dependency>
+            <groupId>org.Cry_Legende</groupId>
+            <artifactId>socle</artifactId>
+        </dependency>
+        <dependency>
             <groupId>io.papermc.paper</groupId>
             <artifactId>paper-api</artifactId>
-            <version>26.3.build.209-stable</version>
-            <scope>provided</scope>
         </dependency>
         <!-- packetevents est installé sur le serveur (plugin) : les sièges sont des paquets -->
         <dependency>
             <groupId>com.github.retrooper</groupId>
             <artifactId>packetevents-spigot</artifactId>
-            <version>2.14.0</version>
-            <scope>provided</scope>
         </dependency>
         <!-- WorldGuard est facultatif : seule la classe RegionGuard s'en sert -->
         <dependency>
@@ -108,15 +94,11 @@
         <dependency>
             <groupId>me.clip</groupId>
             <artifactId>placeholderapi</artifactId>
-            <version>2.12.2</version>
-            <scope>provided</scope>
         </dependency>
         <!-- SuperiorSkyblock2 est facultatif : seule la classe IslandGuard s'en sert -->
         <dependency>
             <groupId>com.bgsoftware</groupId>
             <artifactId>SuperiorSkyblockAPI</artifactId>
-            <version>2026.3</version>
-            <scope>provided</scope>
         </dependency>
     </dependencies>
 </project>
