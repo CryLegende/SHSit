@@ -799,7 +799,7 @@ final class Sessions {
                     // La caméra revient au joueur avant que la copie disparaisse (une caméra sur une entité retirée resterait figée)
                     Packets.camera(player, player.getEntityId());
                     Packets.removeClone(player, session.cloneId, session.cloneUuid);
-                    player.sendBlockChange(session.bed, session.bedReal);
+                    showBed(player, session, session.bedReal);
                     player.setSleepingIgnored(session.sleepingIgnored);
                 }
             }
@@ -999,9 +999,20 @@ final class Sessions {
             }
             Player viewer = Bukkit.getPlayer(id);
             if (viewer != null) {
-                startFor(session, viewer);
                 session.viewers.add(id);
+                startFor(session, viewer);
             }
+        }
+    }
+
+    /**
+     * Un spectateur perd le joueur posé de vue, parfois pour le revoir au tick d'après (skin changé, joueur caché puis montré) :
+     * son client oublie la pose avec le joueur, elle lui sera renvoyée au prochain contrôle.
+     */
+    void lostSight(Player posed, Player viewer) {
+        Session session = byPlayer.get(posed.getUniqueId());
+        if (session != null && session.viewers.remove(viewer.getUniqueId())) {
+            stopFor(session, viewer);
         }
     }
 
@@ -1036,12 +1047,19 @@ final class Sessions {
             case SPIN -> Packets.restore(viewer, player);
             case LAY -> {
                 if (!viewer.getUniqueId().equals(player.getUniqueId())) {
-                    viewer.sendBlockChange(session.bed, session.bedReal);
+                    showBed(viewer, session, session.bedReal);
                     Packets.restore(viewer, player);
                 }
             }
             default -> {
             }
+        }
+    }
+
+    /** Le bloc du lit fantôme, pour qui est encore dans son monde : ailleurs, il changerait un bloc du nouveau monde. */
+    private static void showBed(Player viewer, Session session, BlockData data) {
+        if (viewer.getWorld().equals(session.bed.getWorld())) {
+            viewer.sendBlockChange(session.bed, data);
         }
     }
 

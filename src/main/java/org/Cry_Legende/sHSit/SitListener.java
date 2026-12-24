@@ -1,5 +1,6 @@
 package org.Cry_Legende.sHSit;
 
+import io.papermc.paper.event.player.PlayerUntrackEntityEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
@@ -203,6 +204,13 @@ final class SitListener implements Listener {
         sessions.teleported(player, event.getFrom(), event.getTo());
         if (!player.getPassengers().isEmpty()) {
             sessions.ejectRiders(player);
+        }
+    }
+
+    @EventHandler
+    public void onUntrack(PlayerUntrackEntityEvent event) {
+        if (event.getEntity() instanceof Player posed) {
+            sessions.lostSight(posed, event.getPlayer());
         }
     }
 
