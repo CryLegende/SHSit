@@ -871,7 +871,7 @@ final class Sessions {
         Bukkit.getScheduler().runTaskTimer(plugin, this::check, 5L, 5L);
     }
 
-    /** Contrôle régulier : joueur parti, bloc modifié, joueur qui bouge, spectateurs qui arrivent. */
+    /** Contrôle régulier : joueur parti, bloc modifié, joueur qui bouge, zone interdite, spectateurs qui arrivent. */
     private void check() {
         for (Session session : new ArrayList<>(byPlayer.values())) {
             Player player = session.player;
@@ -917,9 +917,12 @@ final class Sessions {
                     }
                 }
                 case CRAWL, BELLYFLOP -> {
+                    Result why = session.age % 10 == 0 ? forbidden(player, session.kind, player.getLocation()) : null;
                     if (player.isInWater() || player.isFlying() || player.isGliding()) {
                         end(session, false);
-                    } else if (session.kind == Kind.BELLYFLOP && player.getLocation().distanceSquared(session.rest) > 0.25) {
+                    } else if (why != null) {
+                        endForbidden(session, why, false);
+                    } else if (drifted(session, player)) {
                         // couché sur le ventre, on ne marche plus : un client qui avance quand même est ramené
                         if (teleportSelf(player, session.rest)) {
                             updateCeiling(session);
@@ -930,15 +933,24 @@ final class Sessions {
                 }
                 case PLAYERSIT -> {
                     Player carrier = Bukkit.getPlayer(session.carrier);
-                    if (carrier == null || !player.isInsideVehicle()) {
+                    Result why = session.age % 10 == 0 ? forbidden(player, Kind.PLAYERSIT, player.getLocation()) : null;
+                    if (carrier == null || carrier.isDead() || carrier.getGameMode() == GameMode.SPECTATOR
+                            || !player.isInsideVehicle()) {
                         end(session, true);
-                    } else if (session.age % 10 == 0 && !player.hasPermission("shsit.bypass")
-                            && ((regions != null && !regions.allows(player, player.getLocation(), Kind.PLAYERSIT))
-                            || (islands != null && !islands.allows(player, player.getLocation())))) {
-                        end(session, true);
+                    } else if (why != null) {
+                        endForbidden(session, why, true);
                     }
                 }
             }
+        }
+    }
+
+    /** Arrivé en rampant ou porté là où sa pose est interdite : elle s'arrête, et le joueur lit pourquoi. */
+    private void endForbidden(Session session, Result why, boolean relocate) {
+        end(session, relocate);
+        Component message = plugin.messages().get(why.message);
+        if (message != null) {
+            session.player.sendMessage(message);
         }
     }
 

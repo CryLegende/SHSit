@@ -54,7 +54,7 @@ Avec **PlaceholderAPI** (facultatif) : `%shsit_pose%` donne la pose du joueur (`
 | Serveur arrêté brutalement pendant une pose | Le point où relever le joueur est noté sur lui pendant la pose : à sa reconnexion, il est relevé au lieu de traverser le sol. |
 | Bouger alors qu'on est posé (client modifié) | Le serveur ne voit plus bouger un joueur posé : une dérive est recalée, un vrai déplacement met fin à la pose et ramène le joueur là où il se tenait debout. Le bellyflop ramène celui qui avance. |
 | Spammer pour décaler la position | Délai entre deux poses, une pose par joueur, une personne par bloc. |
-| Se faire porter hors d'une zone | Le joueur assis sur une tête est descendu dès que la région ou l'île où il arrive l'interdit, et quand le porteur s'accroupit. |
+| Entrer dans une zone interdite en étant porté, ou en rampant | Le joueur assis sur une tête est descendu, et celui qui rampe relevé, dès que la région ou l'île où il arrive l'interdit. Le joueur porté descend aussi quand le porteur s'accroupit, meurt ou passe en spectateur. |
 | S'asseoir sur l'île d'un autre | Le privilège d'île « S'asseoir » (SuperiorSkyblock2) décide de toutes les poses sur l'île, sièges des décorations compris : donné par défaut à tous les rôles, visiteurs compris, le chef de l'île le règle par rôle ou par joueur dans le menu des permissions de l'île. L'île du spawn est publique. |
 | Se poser là où c'est interdit | Un flag WorldGuard par fonction (voir plus bas). |
 | Téléportation, mort ou déconnexion posé | La pose s'arrête avant, le joueur n'est jamais ramené sur le siège. |
