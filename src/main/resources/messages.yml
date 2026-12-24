@@ -22,7 +22,7 @@ no-permission: '&7&l« &c&lSH &8&l» &7Cette commande est réservée aux joueurs
 
 # Refus d'une commande de pose (/sit, /lay...) ; un clic refusé pour ces raisons ne dit rien
 cooldown: '&7&l« &c&lSH &8&l» &7Attendez &cun instant &7avant de reprendre une pose.'
-unavailable: '&7&l« &c&lSH &8&l» &7Impossible &cmaintenant&7. Tenez-vous debout au sol, hors de l''eau, sans monture.'
+unavailable: '&7&l« &c&lSH &8&l» &7Restez &cdebout au sol&7, sans monture, pour vous poser.'
 blocked: '&7&l« &c&lSH &8&l» &7Un bloc vous &cgêne&7. Avancez d''un pas et recommencez.'
 disabled: '&7&l« &c&lSH &8&l» &7Cette pose est &cdésactivée &7sur ce serveur.'
 
