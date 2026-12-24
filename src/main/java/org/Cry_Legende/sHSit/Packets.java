@@ -26,6 +26,7 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSe
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSpawnEntity;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 import io.github.retrooper.packetevents.util.SpigotReflectionUtil;
+import org.Cry_Legende.socle.Numeros;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EntityEquipment;
@@ -47,15 +48,15 @@ final class Packets {
 
     // Indices des métadonnées sur 26.3 : Entity#flags, Entity#silent, Entity#noGravity, Entity#pose, LivingEntity#flags,
     // LivingEntity#sleepingPos, Avatar#mainHand, Avatar#modelCustomisation (couches du skin)
-    private static final int SHARED_FLAGS = 0;
-    private static final int SILENT = 4;
-    private static final int NO_GRAVITY = 5;
+    private static final int SHARED_FLAGS = Numeros.DRAPEAUX;
+    private static final int SILENT = Numeros.SILENCE;
+    private static final int NO_GRAVITY = Numeros.SANS_GRAVITE;
     private static final byte INVISIBLE_FLAG = 0x20;
-    private static final int POSE = 6;
-    private static final int LIVING_FLAGS = 8;
-    private static final int SLEEPING_POS = 14;
-    private static final int MAIN_HAND = 15;
-    private static final int SKIN_PARTS = 16;
+    private static final int POSE = Numeros.POSE;
+    private static final int LIVING_FLAGS = Numeros.DRAPEAUX_VIVANT;
+    private static final int SLEEPING_POS = Numeros.LIT;
+    private static final int MAIN_HAND = Numeros.MAIN_PRINCIPALE;
+    private static final int SKIN_PARTS = Numeros.COUCHES_SKIN;
     private static final byte SPIN_ATTACK_FLAG = 0x04;
 
     private Packets() {
