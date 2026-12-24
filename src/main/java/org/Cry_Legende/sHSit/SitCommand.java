@@ -81,13 +81,14 @@ final class SitCommand implements CommandExecutor, TabCompleter {
             case LAY -> sessions.startLay(player, floor, seat);
             default -> sessions.startCrawl(player, kind);
         };
-        listener.warn(player, result);
+        listener.warn(player, result, true);
         return true;
     }
 
     private boolean admin(CommandSender sender, String[] args) {
         List<String> allowed = allowed(sender);
         if (allowed.isEmpty()) {
+            send(sender, "no-permission-admin");
             return true;
         }
         String sub = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
@@ -183,7 +184,7 @@ final class SitCommand implements CommandExecutor, TabCompleter {
                 break;
             }
         }
-        listener.warn(target, result);
+        listener.warn(target, result, false);
     }
 
     private static double number(String text) {
@@ -295,8 +296,8 @@ final class SitCommand implements CommandExecutor, TabCompleter {
             return completions;
         }
         if (args.length == 1 && command.getName().equalsIgnoreCase("sit")) {
-            return List.of("playertoggle");
+            StringUtil.copyPartialMatches(args[0], List.of("playertoggle"), completions);
         }
-        return List.of();
+        return completions;
     }
 }

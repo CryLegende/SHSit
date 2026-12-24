@@ -20,6 +20,12 @@ target-refuses: '&7&l« &c&lSH &8&l» &7Ce joueur &cne veut pas &7qu''on s''asse
 stack-full: '&7&l« &c&lSH &8&l» &7Il y a &cdéjà trop de monde &7sur cette tête.'
 no-permission: '&7&l« &c&lSH &8&l» &7Cette commande est réservée aux joueurs &fVIP&7.'
 
+# Refus d'une commande de pose (/sit, /lay...) ; un clic refusé pour ces raisons ne dit rien
+cooldown: '&7&l« &c&lSH &8&l» &7Attendez &cun instant &7avant de reprendre une pose.'
+unavailable: '&7&l« &c&lSH &8&l» &7Impossible &cmaintenant&7. Tenez-vous debout au sol, hors de l''eau, sans monture.'
+blocked: '&7&l« &c&lSH &8&l» &7Un bloc vous &cgêne&7. Avancez d''un pas et recommencez.'
+disabled: '&7&l« &c&lSH &8&l» &7Cette pose est &cdésactivée &7sur ce serveur.'
+
 # Barre d'action du porteur quand un joueur monte sur sa tête ({player} = ce joueur). carried-no-eject sert quand
 # playersit.eject-on-sneak est à false.
 carried: '&e{player} &7est sur votre tête. &eAccroupissez-vous &7pour faire descendre.'
@@ -35,6 +41,7 @@ playertoggle-on: '&7&l« &a&lSH &8&l» &7On &apeut &7maintenant s''asseoir sur v
 playertoggle-off: '&7&l« &e&lSH &8&l» &7On &cne peut plus &7s''asseoir sur vous.'
 
 # /shsit
+no-permission-admin: '&7&l« &c&lSH &8&l» &7Vous n''avez pas la &cpermission&7.'
 usage-admin: '&7&l« &e&lSH &8&l» &7Utilisation : &e/shsit <{commands}>&7.'
 reloaded: '&7&l« &a&lSH &8&l» &7Configuration &arechargée&7.'
 reload-failed: '&7&l« &c&lSH &8&l» &7Rechargement &cimpossible&7, &c{file} &7illisible : &c{error}&7. L''ancienne configuration reste active.'

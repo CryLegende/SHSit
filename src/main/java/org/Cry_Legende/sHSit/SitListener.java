@@ -103,7 +103,7 @@ final class SitListener implements Listener {
             event.setUseInteractedBlock(Event.Result.DENY);
             event.setUseItemInHand(Event.Result.DENY);
         } else {
-            warn(player, result);
+            warn(player, result, false);
         }
     }
 
@@ -137,7 +137,7 @@ final class SitListener implements Listener {
         if (result == Sessions.Result.OK) {
             event.setCancelled(true);
         } else {
-            warn(rider, result);
+            warn(rider, result, false);
         }
     }
 
@@ -151,9 +151,13 @@ final class SitListener implements Listener {
         }
     }
 
-    /** Envoie le message du refus, au plus une fois toutes les 1,5 s par joueur. */
-    void warn(Player player, Sessions.Result result) {
-        if (result.message == null || plugin.messages().get(result.message) == null) {
+    /**
+     * Envoie le message du refus, au plus une fois toutes les 1,5 s par joueur.
+     *
+     * @param typed vrai pour une commande : elle a toujours une réponse, un clic sur un bloc n'en a une que si elle aide
+     */
+    void warn(Player player, Sessions.Result result, boolean typed) {
+        if (result.message == null || result.commandOnly && !typed || plugin.messages().get(result.message) == null) {
             return;
         }
         long now = System.currentTimeMillis();

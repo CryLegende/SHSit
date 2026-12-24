@@ -125,16 +125,19 @@ final class Sessions {
         return session == null ? "" : session.kind.id;
     }
 
-    /** Résultat d'une tentative ; message est la clé du message à envoyer, ou null si le refus est silencieux. */
+    /** Résultat d'une tentative : la clé du message à envoyer, et s'il ne répond qu'à une commande (un clic reste alors silencieux). */
     enum Result {
-        OK(null), COOLDOWN(null), UNAVAILABLE(null), BLOCKED(null), FAILED(null), DISABLED(null),
-        WORLD("world"), OCCUPIED("occupied"), NO_ROOM("no-room"), ISLAND("island"), REGION("region"),
-        NOT_ON_GROUND("not-on-ground"), TARGET("target-refuses"), STACK("stack-full");
+        OK(null, false), COOLDOWN("cooldown", true), UNAVAILABLE("unavailable", true), BLOCKED("blocked", true),
+        FAILED("region", true), DISABLED("disabled", true),
+        WORLD("world", false), OCCUPIED("occupied", false), NO_ROOM("no-room", false), ISLAND("island", false),
+        REGION("region", false), NOT_ON_GROUND("not-on-ground", false), TARGET("target-refuses", false), STACK("stack-full", false);
 
         final String message;
+        final boolean commandOnly;
 
-        Result(String message) {
+        Result(String message, boolean commandOnly) {
             this.message = message;
+            this.commandOnly = commandOnly;
         }
     }
 
