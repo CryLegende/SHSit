@@ -373,8 +373,12 @@ final class Sessions {
         // au-dessus de la surface (sans gravité pendant la pose), comme quand il était passager du faux siège.
         Location rest = new Location(world, seat.getX(), spin ? seat.getY() + SEAT_DROP : seat.getY() - SEAT_DROP, seat.getZ(),
                 yaw != null ? yaw : feet.getYaw(), feet.getPitch());
-        if (rest.distanceSquared(feet) > 0.0004 || yaw != null) {
-            teleportSelf(player, rest);
+        if ((rest.distanceSquared(feet) > 0.0004 || yaw != null) && !teleportSelf(player, rest)) {
+            // Un autre plugin refuse ce déplacement (région fermée, parcours) : le joueur reste debout où il était
+            if (previous != null) {
+                place(player, previous);
+            }
+            return Result.FAILED;
         }
         session.rest = rest;
         session.seat = seat.clone();
@@ -565,7 +569,10 @@ final class Sessions {
         Packets.sleep(player, session.cloneId, session.bed);
         player.sendBlockChange(session.bed, session.bedFake);
         Packets.camera(player, session.cloneId);
-        teleportSelf(player, session.rest);
+        if (!teleportSelf(player, session.rest)) {
+            end(session, true);
+            return;
+        }
         syncViewers(session, true);
         Component hint = plugin.messages().get("lay-hint");
         if (hint != null) {
@@ -885,8 +892,9 @@ final class Sessions {
                         end(session, true);
                         continue;
                     }
-                    if (drift > 0.0025) {
-                        teleportSelf(player, session.rest);
+                    if (drift > 0.0025 && !teleportSelf(player, session.rest)) {
+                        end(session, true);
+                        continue;
                     }
                     Block block = session.support.block();
                     if (block == null || !normalized(block.getBlockData()).equals(session.supportData)) {
@@ -913,8 +921,11 @@ final class Sessions {
                         end(session, false);
                     } else if (session.kind == Kind.BELLYFLOP && player.getLocation().distanceSquared(session.rest) > 0.25) {
                         // couché sur le ventre, on ne marche plus : un client qui avance quand même est ramené
-                        teleportSelf(player, session.rest);
-                        updateCeiling(session);
+                        if (teleportSelf(player, session.rest)) {
+                            updateCeiling(session);
+                        } else {
+                            end(session, false);
+                        }
                     }
                 }
                 case PLAYERSIT -> {
@@ -1063,11 +1074,12 @@ final class Sessions {
         }
     }
 
-    private void teleportSelf(Player player, Location to) {
+    /** Faux si un autre plugin a refusé la téléportation (région fermée, parcours) : le joueur n'a alors pas bougé. */
+    private boolean teleportSelf(Player player, Location to) {
         UUID id = player.getUniqueId();
         selfTeleport.add(id);
         try {
-            player.teleport(to, PlayerTeleportEvent.TeleportCause.PLUGIN);
+            return player.teleport(to, PlayerTeleportEvent.TeleportCause.PLUGIN);
         } finally {
             selfTeleport.remove(id);
         }

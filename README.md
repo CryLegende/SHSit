@@ -58,6 +58,7 @@ Avec **PlaceholderAPI** (facultatif) : `%shsit_pose%` donne la pose du joueur (`
 | S'asseoir sur l'île d'un autre | Le privilège d'île « S'asseoir » (SuperiorSkyblock2) décide de toutes les poses sur l'île, sièges des décorations compris : donné par défaut à tous les rôles, visiteurs compris, le chef de l'île le règle par rôle ou par joueur dans le menu des permissions de l'île. L'île du spawn est publique. |
 | Se poser là où c'est interdit | Un flag WorldGuard par fonction (voir plus bas). |
 | Téléportation, mort ou déconnexion posé | La pose s'arrête avant, le joueur n'est jamais ramené sur le siège. |
+| Autre plugin qui refuse le déplacement vers le siège (région fermée, parcours) | Pas de pose : le joueur reste debout où il était. |
 | Support cassé, déplacé ou remplacé | Le joueur est relevé tout de suite. |
 | Se poser sous un plafond bas, dans l'eau, en vol, en planeur, au lit | Refusé. |
 
